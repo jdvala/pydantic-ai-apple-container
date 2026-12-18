@@ -1,5 +1,3 @@
-
-```markdown
 # pydantic-ai-apple-container
 
 A [Pydantic AI](https://ai.pydantic.dev/) workspace backend powered by Apple's native [`container`](https://github.com/apple/container) CLI, running isolated Linux micro-VMs on Apple Silicon.

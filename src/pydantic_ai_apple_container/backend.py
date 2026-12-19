@@ -287,13 +287,6 @@ class AppleContainerBackend(WorkspaceBackend, SupportsCommands):
         env: Mapping[str, str] | None = None,
         timeout: float | None = None,
     ) -> CommandResult:
-        container_id = await self._connect()
-        cmd = [self._executable, "exec"]
-        if self._working_dir is not None:
-            cmd.extend(["--workdir", self._working_dir])
-        if env:
-            cmd.extend(item for k, v in env.items() for item in ("-e", f"{k}={v}"))
-
         if shell:
             if not isinstance(command, str):
                 raise TypeError("command must be a str when shell=True")
@@ -305,6 +298,13 @@ class AppleContainerBackend(WorkspaceBackend, SupportsCommands):
             if not inner_args:
                 raise ValueError("command must not be empty")
 
+        container_id = await self._connect()
+        cmd = [self._executable, "exec"]
+        if self._working_dir is not None:
+            cmd.extend(["--workdir", self._working_dir])
+        if env:
+            cmd.extend(item for k, v in env.items() for item in ("-e", f"{k}={v}"))
+
         pid_file = f"/tmp/.pydantic-ai-exec-{uuid.uuid4().hex}.pid"
         exec_args = [
             "/bin/sh",
@@ -315,7 +315,6 @@ class AppleContainerBackend(WorkspaceBackend, SupportsCommands):
             *inner_args,
         ]
 
-        # add container id
         cmd.extend(["--", container_id])
         cmd.extend(exec_args)
 
@@ -323,19 +322,20 @@ class AppleContainerBackend(WorkspaceBackend, SupportsCommands):
             exit_code, stdout, stderr = await _run_cli(
                 cmd, timeout=timeout, max_output_bytes=self._max_output_bytes
             )
-            if exit_code != 0:
-                entry = await self._inspect(container_id)
-                status = entry.get("status") if entry is not None else None
-                state = status.get("state") if isinstance(status, dict) else status
-                if entry is None or state != "running":
-                    self._connected = False
-                    raise WorkspaceUnavailableError(
-                        f"Container {container_id!r} is no longer running"
-                    )
         except BaseException:
             with anyio.CancelScope(shield=True):
                 await self._kill_exec(container_id, pid_file)
             raise
+
+        if exit_code != 0:
+            entry = await self._inspect(container_id)
+            status = entry.get("status") if entry is not None else None
+            state = status.get("state") if isinstance(status, dict) else status
+            if entry is None or state != "running":
+                self._connected = False
+                raise WorkspaceUnavailableError(
+                    f"Container {container_id!r} is no longer running"
+                )
 
         return CommandResult(
             exit_code=exit_code,

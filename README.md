@@ -46,20 +46,21 @@ from pydantic_ai import Agent
 from pydantic_ai_apple_container import AppleContainer
 
 agent = Agent(
-    'openai:gpt-5',
+    "openai:gpt-5",
     capabilities=[
         AppleContainer(
-            image='ubuntu:24.04',
+            image="ubuntu:24.04",
             cpus=2,
-            memory='1G',
+            memory="1G",
             allow_internet_access=False,
         )
     ],
 )
 
-result = agent.run_sync('Write a Python script that prints the first 10 primes and run it.')
+result = agent.run_sync(
+    "Write a Python script that prints the first 10 primes and run it."
+)
 print(result.output)
-
 ```
 
 ### Using `AppleContainerBackend` Directly
@@ -70,16 +71,16 @@ from pydantic_ai_apple_container import AppleContainer, AppleContainerBackend
 
 
 async def main() -> None:
-    capability = AppleContainer(image='ubuntu:24.04')
-    backend = AppleContainerBackend(image='ubuntu:24.04')
+    capability = AppleContainer(image="ubuntu:24.04")
+    backend = AppleContainerBackend(image="ubuntu:24.04")
 
     try:
-        res = await backend.run(['uname', '-a'], shell=False)
+        res = await backend.run(["uname", "-a"], shell=False)
         print(res.stdout)
 
         # Reattach to an existing running container using its WorkspaceRef
         assert backend.ref is not None
-        reattached = AppleContainerBackend(image='ubuntu:24.04', ref=backend.ref)
+        reattached = AppleContainerBackend(image="ubuntu:24.04", ref=backend.ref)
         res2 = await reattached.run('echo "hello from micro-VM"', shell=True)
         print(res2.stdout)
     finally:
@@ -88,7 +89,6 @@ async def main() -> None:
 
 
 anyio.run(main)
-
 ```
 
 ## Configuration

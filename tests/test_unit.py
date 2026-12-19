@@ -30,7 +30,14 @@ def _mock_cli(
     monkeypatch.setattr(capability_mod, "_run_cli", handler, raising=False)
 
 
-# --- run() input validation ---
+@pytest.fixture(autouse=True)
+def _forbid_real_cli(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Prevent any unit test from accidentally invoking the real container CLI."""
+
+    async def fail(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("Unit tests must not invoke the real container CLI")
+
+    _mock_cli(monkeypatch, fail)
 
 
 @pytest.mark.anyio
@@ -52,9 +59,6 @@ async def test_run_rejects_empty_command() -> None:
     backend = AppleContainerBackend(image="ubuntu:24.04")
     with pytest.raises(ValueError):
         await backend.run([], shell=False)
-
-
-# --- _connect() lifecycle & reattach guards ---
 
 
 @pytest.mark.anyio
@@ -131,9 +135,6 @@ async def test_reattach_rejects_unlabeled_container(
     backend = AppleContainerBackend(image="ubuntu:24.04", ref=ref)
     with pytest.raises(WorkspaceUnavailableError, match="not managed"):
         await backend.run(["true"], shell=False)
-
-
-# --- AppleContainer.destroy() safety guards ---
 
 
 @pytest.mark.anyio

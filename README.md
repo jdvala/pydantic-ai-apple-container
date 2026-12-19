@@ -138,4 +138,3 @@ uv run ty check
 ## License
 
 MIT
-

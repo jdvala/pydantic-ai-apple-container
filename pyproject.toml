@@ -10,6 +10,23 @@ requires-python = ">=3.12"
 dependencies = [
     "pydantic-ai-slim>=2.82.0",
 ]
+license = "MIT"
+keywords = ["pydantic-ai", "apple-container", "sandbox", "workspace", "macos"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: MacOS X",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/jdvala/pydantic-ai-apple-container"
+Repository = "https://github.com/jdvala/pydantic-ai-apple-container"
+Issues = "https://github.com/jdvala/pydantic-ai-apple-container/issues"
 
 [build-system]
 requires = ["uv_build>=0.11.28,<0.12.0"]
